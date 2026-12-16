@@ -1,0 +1,17 @@
+# Local station configuration
+/config/rdas.conf
+
+# Generated output
+/output/
+
+# Runtime files
+*.lock
+*.log
+
+# Backup files
+*.bak
+*.bak-*
+*~
+
+# Local test environment
+/test/

@@ -1,0 +1,28 @@
+# RDAS Automation - Example crontab
+#
+# Tested scheduling intervals for Elektro-L3 RDAS.
+#
+# Adjust all paths to match your local installation.
+# Create the log directory before enabling these jobs.
+#
+# Do not install this example without reviewing it.
+# Do not run multiple automation installations
+# against the same reception directory.
+
+SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin
+
+# Scan and process completed reception datasets.
+* * * * * "$HOME/RDAS-Automation/scripts/rdas_scan.sh" --run >> "$HOME/RDAS-Automation/output/logs/scan.log" 2>&1
+
+# Collect completed HD images.
+* * * * * "$HOME/RDAS-Automation/scripts/rdas_collect.sh" >> "$HOME/RDAS-Automation/output/logs/collect.log" 2>&1
+
+# Generate the rolling time-lapse video.
+# Reduced CPU scheduling priority.
+10 * * * * nice -n 10 "$HOME/RDAS-Automation/scripts/rdas_video.sh" >> "$HOME/RDAS-Automation/output/logs/video.log" 2>&1
+
+# Note:
+# Log files are not rotated automatically.
+# Monitor disk usage and configure log rotation
+# if required.

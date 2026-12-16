@@ -1,0 +1,48 @@
+# RDAS Automation - Example configuration
+# Copy this file to rdas.conf and adjust the settings.
+
+# FPGA-Demod installation
+FPGA_ROOT="$HOME/FPGA-Demod-Projekt"
+
+# Reception data directory
+RX_ROOT="$FPGA_ROOT/test-home/live_output"
+
+# RDAS Aligner executable
+ALIGNER_BIN="/usr/local/bin/rdas_aligner"
+
+# SatDump installation
+SATDUMP_BIN="$FPGA_ROOT/satdump-test/bin/satdump"
+SATDUMP_HOME="$FPGA_ROOT/composite-test-home"
+SATDUMP_CONFIG="$SATDUMP_HOME/.config"
+SATDUMP_LIBS="$FPGA_ROOT/satdump-test/lib:$FPGA_ROOT/install/lib:$FPGA_ROOT/FPGA-Demod/build/driver-stage/lib"
+
+# Automation output directories
+OUTPUT_ROOT="$HOME/RDAS-Automation/output"
+ARCHIVE_DIR="$OUTPUT_ROOT/HD-Images"
+LOCK_DIR="$OUTPUT_ROOT/locks"
+LOG_DIR="$OUTPUT_ROOT/logs"
+
+# Satellite
+SATELLITE="L3"
+SATELLITE_NAME="Elektro-L3"
+
+# Receiving station - customize these values
+CALLSIGN="YOUR-CALLSIGN"
+LOCATOR="YOUR-LOCATOR"
+
+# Reception information
+RX_BAND="X-Band"
+RX_FREQUENCY="7500 MHz"
+RX_SAMPLE_RATE="55 MSPS"
+RX_SYSTEM="bladeRF FPGA Demodulation"
+
+# Image processing
+READY_DELAY_MIN=2
+JPEG_QUALITY=92
+
+# Video generation
+VIDEO_HOURS=24
+VIDEO_INPUT_FPS=4
+VIDEO_OUTPUT_FPS=24
+VIDEO_WIDTH=1920
+VIDEO_HEIGHT=1080

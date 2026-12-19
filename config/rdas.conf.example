@@ -46,3 +46,10 @@ VIDEO_INPUT_FPS=4
 VIDEO_OUTPUT_FPS=24
 VIDEO_WIDTH=1920
 VIDEO_HEIGHT=1080
+
+# Smooth transitions between satellite images
+VIDEO_BLEND_ENABLED=1
+VIDEO_BLEND_MAX_GAP_MIN=30
+
+# Mask calibration strips in HD previews (0 = disabled)
+HD_MASK_BOTTOM_PERCENT=5

@@ -38,12 +38,57 @@ make_hd() {
         return 0
     fi
 
+    local MASK="${HD_MASK_BOTTOM_PERCENT:-0}"
+    local -a MASK_ARGS=()
+
+    if [[ ! "$MASK" =~ ^([0-9]|[1-9][0-9])$ ]]; then
+        echo "ERROR: Invalid HD_MASK_BOTTOM_PERCENT (expected 0-99)." >&2
+        return 1
+    fi
+
+    if (( MASK > 0 )); then
+        local DIM W H Y
+
+        DIM="$(identify -ping \
+            -format "%[fx:w] %[fx:h]" "$FINAL")" || return 1
+
+        read -r W H <<< "$DIM"
+
+        [[ "$W" =~ ^[1-9][0-9]*$ &&
+           "$H" =~ ^[1-9][0-9]*$ ]] || return 1
+
+        # Calculate dimensions after proportional resizing
+        if (( W > VIDEO_WIDTH || H > VIDEO_HEIGHT )); then
+            if (( W * VIDEO_HEIGHT <= H * VIDEO_WIDTH )); then
+                W=$(((W * VIDEO_HEIGHT + H / 2) / H))
+                H="$VIDEO_HEIGHT"
+            else
+                H=$(((H * VIDEO_WIDTH + W / 2) / W))
+                W="$VIDEO_WIDTH"
+            fi
+        fi
+
+        (( W > 0 && H > 0 )) || return 1
+
+        # Mask bottom rows without changing image dimensions
+        Y=$((H * (100 - MASK) / 100))
+
+        echo "Masking bottom $MASK% of HD preview..."
+
+        MASK_ARGS=(
+            -gravity northwest
+            -fill black -stroke none
+            -draw "rectangle 0,$Y $((W-1)),$((H-1))"
+        )
+    fi
+
     echo "Generating HD preview..."
 
     JPG_TMP="$(mktemp --suffix=.jpg "$DIR/.hd.XXXXXX")"
 
     if convert "$FINAL" \
         -resize "${VIDEO_WIDTH}x${VIDEO_HEIGHT}>" \
+        "${MASK_ARGS[@]}" \
         -depth 8 -strip -sampling-factor 4:4:4 \
         -quality "$JPEG_QUALITY" "$JPG_TMP" &&
         [ -s "$JPG_TMP" ] &&

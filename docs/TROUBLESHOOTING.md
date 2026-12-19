@@ -101,6 +101,35 @@ and sufficient disk space is available.
 The reference installation uses ImageMagick 6
 with the Q16 build.
 
+Check HD_MASK_BOTTOM_PERCENT if masking fails.
+The value must be an integer between 0 and 99.
+
+### Calibration strips are still visible
+
+The example configuration enables masking of the
+bottom 5 percent of the HD preview:
+
+    HD_MASK_BOTTOM_PERCENT=5
+
+Increase or decrease this value if necessary.
+
+Set the value to 0 to disable masking entirely.
+
+The mask is applied only when a new HD JPEG
+is generated. Existing previews are reused.
+
+The full-resolution Natural_Color.png is never
+modified by the masking operation.
+
+To test a different mask setting, use a copied
+reception dataset and rename its existing HD preview
+before running the postprocessor again.
+
+Do not remove or modify the full-resolution PNG.
+
+Existing archive images are not automatically
+updated when an HD preview is regenerated.
+
 ## 7. Collector does not archive an image
 
 Check that:
@@ -120,9 +149,38 @@ Check FFmpeg and H.264 encoder availability:
     ffmpeg -version
     ffmpeg -encoders | grep libx264
 
-Check the required font:
+Check Python and Pillow availability:
 
-    fc-match DejaVu-Sans
+    python3 --version
+    python3 -c 'import PIL; print(PIL.__version__)'
+
+Check the required font file:
+
+    ls -l /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+
+On Ubuntu, missing dependencies can be installed with:
+
+    sudo apt install python3 python3-pil fonts-dejavu-core
+
+### Invalid video configuration
+
+Check the following:
+
+- VIDEO_HOURS must be a positive integer.
+- VIDEO_WIDTH and VIDEO_HEIGHT must be positive
+  even integers.
+- VIDEO_INPUT_FPS and VIDEO_OUTPUT_FPS must be
+  positive integers.
+- VIDEO_OUTPUT_FPS must be an integer multiple
+  of VIDEO_INPUT_FPS.
+- VIDEO_BLEND_ENABLED must be 0 or 1.
+- VIDEO_BLEND_MAX_GAP_MIN must be a non-negative
+  integer.
+
+The default video layout is optimized for
+1920 x 1080 pixels.
+
+### Missing images or empty video window
 
 Only archive images with valid UTC timestamps
 within the configured VIDEO_HOURS time window
@@ -136,6 +194,55 @@ If no eligible images are available, no new
 video is generated.
 
 An existing video is retained.
+
+Check that the filename prefix matches SATELLITE_NAME
+and that the system clock is correct.
+
+Images with timestamps in the future are excluded.
+
+For older test datasets, increase VIDEO_HOURS
+in the separate test configuration.
+
+### Smooth transitions are not visible
+
+Check that blending is enabled:
+
+    VIDEO_BLEND_ENABLED=1
+
+The default maximum interval between images is:
+
+    VIDEO_BLEND_MAX_GAP_MIN=30
+
+Larger gaps intentionally produce hard cuts.
+
+If the input and output frame rates are identical,
+there are no additional intermediate frames
+available for blending.
+
+To compare both video modes, use:
+
+    scripts/rdas_video.sh --test
+
+Change VIDEO_BLEND_ENABLED between test runs.
+
+The test video uses the suffix
+_blend-validation.mp4 and does not overwrite
+the regular rolling time-lapse video.
+
+The test output is replaced on each successful run.
+
+### Video encoding is interrupted
+
+The new video is encoded into a temporary file.
+
+The existing output video is replaced only after
+successful encoding.
+
+Check the FFmpeg error messages, available disk
+space and output directory permissions.
+
+The video generator streams RGB frames directly
+to FFmpeg without storing temporary PNG sequences.
 
 ## 9. Process locking
 
@@ -170,10 +277,18 @@ Monitor system load during image and video generation:
 
     top
 
-Video generation can be started with reduced
-CPU scheduling priority:
+The video generator internally uses nice to reduce
+its CPU scheduling priority.
 
-    nice -n 10 scripts/rdas_video.sh
+FFmpeg encoding is limited to two encoder threads
+in the current implementation.
+
+Video generation still requires CPU time and memory.
+
+Reduced scheduling priority does not guarantee
+uninterrupted reception on heavily loaded systems.
+
+Monitor reception stability during initial testing.
 
 The automation does not automatically delete
 reception datasets or archived images.
@@ -184,8 +299,11 @@ When reporting a problem, include:
 
 - Linux distribution and version
 - SatDump version and source revision
+- RDAS Automation version or Git revision
 - FPGA-Demod revision
 - RDAS Aligner revision
+- Python, Pillow, ImageMagick and FFmpeg versions
+- Relevant processing and video configuration values
 - Relevant script output or log messages
 - Description of the affected dataset
 

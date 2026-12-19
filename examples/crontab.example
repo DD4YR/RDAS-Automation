@@ -19,8 +19,8 @@ PATH=/usr/local/bin:/usr/bin:/bin
 * * * * * "$HOME/RDAS-Automation/scripts/rdas_collect.sh" >> "$HOME/RDAS-Automation/output/logs/collect.log" 2>&1
 
 # Generate the rolling time-lapse video.
-# Reduced CPU scheduling priority.
-10 * * * * nice -n 10 "$HOME/RDAS-Automation/scripts/rdas_video.sh" >> "$HOME/RDAS-Automation/output/logs/video.log" 2>&1
+# CPU scheduling priority is reduced internally.
+10 * * * * "$HOME/RDAS-Automation/scripts/rdas_video.sh" >> "$HOME/RDAS-Automation/output/logs/video.log" 2>&1
 
 # Note:
 # Log files are not rotated automatically.
